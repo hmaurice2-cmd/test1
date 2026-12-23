@@ -14,7 +14,7 @@ DB_CONFIG = {
     "host": os.environ.get("MYSQL_HOST", "127.0.0.1"),
     "port": int(os.environ.get("MYSQL_PORT", "3306")),
     "user": os.environ.get("MYSQL_USER", "root"),
-    "password": os.environ.get("MYSQL_PASSWORD", "8GfZ8xh29bUdsA_"),  # XAMPP default is empty
+    "password": os.environ.get("MYSQL_PASSWORD", ""),  # XAMPP default is empty
     "database": os.environ.get("MYSQL_DB", "quiz_app"),
     "cursorclass": DictCursor,
     "autocommit": False,
