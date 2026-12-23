@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rwanda Provisional Quiz</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      color: #0f172a;
+    }
+    .container {
+      width: 100%;
+      max-width: 740px;
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #0f172a;
+      min-width: 112px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .timer-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+    }
+    .timer-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .timer-box.warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .timer-box.danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .progress {
+      color: #475569;
+      font-size: 0.92rem;
+      margin: 0 0 1.25rem;
+    }
+    .question-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      background: #f8fafc;
+    }
+    .question-img {
+      max-width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      display: block;
+      margin: 0.75rem auto 1rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 0.25rem;
+    }
+    label.choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.35rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    label.choice:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .nav {
+      display: flex;
+      gap: 0.75rem;
+    }
+    button {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button.secondary {
+      background: #64748b;
+    }
+    button:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+    #result {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      display: none;
+    }
+    .passed {
+      display: block !important;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .failed {
+      display: block !important;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-row">
+      <h1 id="quiz-title">Loading quiz...</h1>
+      <div class="timer-box" id="timer-box" aria-live="polite">
+        <span class="timer-label">Igihe Gisigaye</span>
+        <span class="timer-value" id="timer-value">20:00</span>
+      </div>
+    </div>
+
+    <p class="progress" id="progress-text"></p>
+
+    <form id="quiz-form">
+      <div id="question-stage"></div>
+      <div class="nav">
+        <button type="button" class="secondary" id="prev-btn" disabled>Subira Inyuma</button>
+        <button type="button" id="next-btn" disabled>Komeza</button>
+        <button type="submit" id="submit-btn" style="display: none;">Soza Isuzuma</button>
+      </div>
+    </form>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const SHOW_ALL_QUESTIONS = true;
+    const QUIZ_ID = 1;
+    const USER_ID = 1;
+    const DEFAULT_DURATION_SECONDS = 20 * 60;
+
+    let questions = [];
+    let currentIndex = 0;
+    const answers = {}; // { [questionId]: choiceId }
+
+    let timerInterval = null;
+    let expiresAtUnix = null;
+    let isSubmitting = false;
+
+    function formatTime(totalSeconds) {
+      const clamped = Math.max(0, totalSeconds);
+      const mins = String(Math.floor(clamped / 60)).padStart(2, "0");
+      const secs = String(clamped % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function updateTimerUI(remaining) {
+      const box = document.getElementById("timer-box");
+      const value = document.getElementById("timer-value");
+      value.textContent = formatTime(remaining);
+
+      box.classList.remove("warning", "danger");
+      if (remaining <= 60) {
+        box.classList.add("danger");
+      } else if (remaining <= 5 * 60) {
+        box.classList.add("warning");
+      }
+    }
+
+    function startTimer(expiresAt) {
+      clearInterval(timerInterval);
+      expiresAtUnix = expiresAt;
+
+      const tick = () => {
+        const remaining = expiresAtUnix - Math.floor(Date.now() / 1000);
+        updateTimerUI(remaining);
+
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          submitAnswers(true);
+        }
+      };
+
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const stage = document.getElementById("question-stage");
+      const selectedChoice = answers[q.id];
+
+      const hasImage = typeof q.image_path === "string" && q.image_path.trim() !== "";
+      const imgHtml = hasImage
+        ? `<img class="question-img" src="${q.image_path}" alt="Question image" />`
+        : "";
+
+      const choicesHtml = q.choices.map((c) => `
+        <label class="choice">
+          <input
+            type="radio"
+            name="q_${q.id}"
+            value="${c.id}"
+            ${selectedChoice === c.id ? "checked" : ""}
+          />
+          <span>${c.label}</span>
+        </label>
+      `).join("");
+
+      stage.innerHTML = `
+        <div class="question-card">
+          <p><strong>${currentIndex + 1}. ${q.prompt}</strong> (${q.marks} pts)</p>
+          ${imgHtml}
+          ${choicesHtml}
+        </div>
+      `;
+
+      stage.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          answers[q.id] = Number(input.value);
+        });
+      });
+
+      document.getElementById("progress-text").textContent =
+        `Question ${currentIndex + 1} of ${questions.length}`;
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+
+      const isLast = currentIndex === questions.length - 1;
+      document.getElementById("next-btn").style.display = isLast ? "none" : "block";
+      document.getElementById("submit-btn").style.display = isLast ? "block" : "none";
+    }
+
+    async function loadQuiz() {
+      const res = await fetch(`/api/quizzes/${QUIZ_ID}`);
+      if (!res.ok) {
+        document.getElementById("quiz-title").textContent = "Failed to load quiz.";
+        return;
+      }
+
+      const quiz = await res.json();
+      questions = quiz.questions || [];
+      document.getElementById("quiz-title").textContent = quiz.title;
+
+      const fallbackExpires = Math.floor(Date.now() / 1000) +
+        (quiz.duration_seconds || DEFAULT_DURATION_SECONDS);
+      startTimer(quiz.expires_at || fallbackExpires);
+
+      if (!questions.length) {
+        document.getElementById("question-stage").innerHTML = "<p>No questions found.</p>";
+        return;
+      }
+
+      document.getElementById("next-btn").disabled = false;
+      renderQuestion();
+    }
+
+    async function submitAnswers(isAutoSubmit = false) {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      clearInterval(timerInterval);
+
+      const res = await fetch(`/api/quizzes/${QUIZ_ID}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: USER_ID,
+          answers,
+          auto_submitted: isAutoSubmit,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        isSubmitting = false;
+        alert(data.error || "Error submitting quiz.");
+        return;
+      }
+
+      document.getElementById("quiz-form").style.display = "none";
+      const box = document.getElementById("result");
+      box.className = data.status === "PASSED" ? "passed" : "failed";
+
+      const takenMins = Math.floor((data.time_taken_seconds || 0) / 60);
+      const takenSecs = String((data.time_taken_seconds || 0) % 60).padStart(2, "0");
+
+      box.innerHTML = `
+        <h3>Status: ${data.status}${isAutoSubmit ? " (Time Up — Auto Submitted)" : ""}</h3>
+        <p>Time taken: ${takenMins}:${takenSecs}</p>
+        <p>Score: ${data.total_obtained} / ${data.total_possible} (${data.percentage}%)</p>
+        <p>Average mark per question: ${data.average_mark_per_question}</p>
+        <p>Overall user average: ${data.user_overall_average_percentage}% (${data.attempts_count} attempt(s))</p>
+      `;
+    }
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      const q = questions[currentIndex];
+      if (!answers[q.id]) {
+        alert("Please select an answer before going to Next.");
+        return;
+      }
+      if (currentIndex < questions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = questions[currentIndex];
+      if (!answers[q.id]) {
+        alert("Please select an answer for the last question.");
+        return;
+      }
+      await submitAnswers(false);
+    });
+
+    loadQuiz();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Quiz System</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 2rem; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 680px; background: #fff; padding: 2rem; border-radius: 12px; }
+    .question-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    label.choice { display: flex; gap: 0.5rem; padding: 0.35rem 0; cursor: pointer; }
+    button { width: 100%; padding: 0.8rem; font-size: 1rem; background: #2563eb; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+    button:disabled { background: #94a3b8; }
+    #result { margin-top: 1.5rem; padding: 1rem; border-radius: 8px; display: none; }
+    .passed { display: block !important; background: #dcfce7; color: #166534; }
+    .failed { display: block !important; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="quiz-title">Loading quiz...</h1>
+    <p id="quiz-meta"></p>
+    <form id="quiz-form">
+      <div id="questions-container"></div>
+      <button type="submit" id="submit-btn" disabled>Submit Quiz</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const QUIZ_ID = 1;
+    const USER_ID = 1;
+
+    async function loadQuiz() {
+      const res = await fetch(`/api/quizzes/${QUIZ_ID}`);
+      if (!res.ok) {
+        document.getElementById("quiz-title").textContent = "Failed to load quiz.";
+        return;
+      }
+      const quiz = await res.json();
+      document.getElementById("quiz-title").textContent = quiz.title;
+      document.getElementById("quiz-meta").textContent =
+        `Pass threshold: ${quiz.pass_percentage}% • ${quiz.questions.length} questions`;
+
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+      quiz.questions.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        const choices = q.choices.map(c =>
+          `<label class="choice"><input type="radio" name="${q.id}" value="${c.id}" required /><span>${c.label}</span></label>`
+        ).join("");
+        card.innerHTML = `<p><strong>${idx + 1}. ${q.prompt}</strong> (${q.marks} pts)</p>${choices}`;
+        container.appendChild(card);
+      });
+      document.getElementById("submit-btn").disabled = false;
+    }
+
+    document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const answers = {};
+      document.querySelectorAll("input[type=radio]:checked").forEach(input => {
+        answers[input.name] = Number(input.value);
+      });
+      const res = await fetch(`/api/quizzes/${QUIZ_ID}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, answers }),
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || "Error submitting quiz.");
+
+      const box = document.getElementById("result");
+      box.className = data.status === "PASSED" ? "passed" : "failed";
+      box.innerHTML = `
+        <h3>Status: ${data.status}</h3>
+        <p>Score: ${data.total_obtained} / ${data.total_possible} (${data.percentage}%)</p>
+        <p>Average mark per question: ${data.average_mark_per_question}</p>
+        <p>Overall user average: ${data.user_overall_average_percentage}% (${data.attempts_count} attempt(s))</p>
+      `;
+    });
+
+    loadQuiz();
+  </script>
+</body>
+</html>
