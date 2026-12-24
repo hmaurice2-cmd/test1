@@ -7,7 +7,7 @@ from pymysql.cursors import DictCursor
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "change-me-in-production")
 
-QUIZ_DURATION_SECONDS = 2 * 60  # 20 minutes
+QUIZ_DURATION_SECONDS = 20 * 60  # 20 minutes
 SUBMIT_GRACE_SECONDS = 5         # small buffer for network/auto-submit delay
 
 DB_CONFIG = {
