@@ -224,7 +224,7 @@ def submit_quiz(quiz_id: int):
             "average_mark_per_question": round(average_mark, 2),
             "percentage": round(percentage, 2),
             "pass_threshold": quiz["pass_percentage"],
-            "Status": "PASSED" if passed else "FAILED",
+            "status": "PASSED" if passed else "FAILED",
             "user_overall_average_percentage": user_avg["avg_pct"],
             "attempts_count": user_avg["attempts_count"],
         })
