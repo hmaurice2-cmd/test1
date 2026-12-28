@@ -137,7 +137,7 @@ def register():
             cur.execute(
                 """
                 INSERT INTO users (full_name, email, phone, password_hash)
-                VALUES (%s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s)
                 """,
                 (full_name, email, phone, pw_hash),
             )
