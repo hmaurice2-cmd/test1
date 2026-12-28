@@ -46,7 +46,7 @@ DB_CONFIG = {
 def send_email(recipient: str, subject: str, body: str) -> None:
     """Send through Gmail SMTP using credentials from environment variables."""
     username = os.environ.get("MAIL_USERNAME", "imenyereze01@gmail.com").strip()
-    password = os.environ.get("MAIL_PASSWORD", "gsac djit bkgr abxu").replace(" ", "")
+    password = os.environ.get("MAIL_PASSWORD", "").replace(" ", "")
     if not username or not password:
         raise RuntimeError("MAIL_USERNAME and MAIL_PASSWORD must be configured")
     message = EmailMessage()
