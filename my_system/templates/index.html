@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imenyereze — Rwanda Provisional Quiz</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      color: #0f172a;
+    }
+    .container {
+      width: 100%;
+      max-width: 740px;
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .field { margin-bottom: 0.9rem; }
+    .field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .field input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .otp-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .otp-help {
+      margin: 0 0 0.65rem;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+    .inline-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.45rem;
+    }
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: #2563eb;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .link-btn:disabled {
+      color: #64748b;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+    .msg {
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .msg.error { display: block; background: #fee2e2; color: #991b1b; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; }
+    .lobby-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #0f172a;
+      min-width: 112px;
+    }
+    .timer-label { font-size: 0.7rem; text-transform: uppercase; opacity: 0.8; }
+    .timer-value { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .timer-box.warning { background: #fef3c7; color: #92400e; }
+    .timer-box.danger { background: #fee2e2; color: #991b1b; }
+    .progress { color: #475569; font-size: 0.92rem; margin: 0 0 1.25rem; }
+    .question-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      background: #f8fafc;
+    }
+    .timeout-note {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+    }
+    .question-img {
+      max-width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      display: block;
+      margin: 0.75rem auto 1rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 0.25rem;
+    }
+    label.choice {
+      display: flex;
+      gap: 0.65rem;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.35rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    label.choice.locked { cursor: default; }
+    label.choice.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 600; }
+    label.choice.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .nav { display: flex; gap: 0.75rem; margin-top: 1rem; }
+    button.primary {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button.secondary {
+      padding: 0.65rem 0.9rem;
+      border: 0;
+      border-radius: 8px;
+      background: #64748b;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:disabled, button.secondary:disabled { background: #cbd5e1; cursor: not-allowed; }
+    #result { margin-top: 1.5rem; padding: 1.25rem; border-radius: 10px; display: none; }
+    .passed { display: block !important; background: #dcfce7; color: #166534; }
+    .failed { display: block !important; background: #fee2e2; color: #991b1b; }
+    .review-list { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .review-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 1rem;
+      border: 1px solid #cbd5e1;
+      border-left-width: 5px;
+    }
+    .review-card.correct { border-left-color: #16a34a; }
+    .review-card.wrong { border-left-color: #dc2626; }
+    .review-card.unanswered { border-left-color: #64748b; }
+    .review-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+    .review-badge.correct { background: #dcfce7; color: #166534; }
+    .review-badge.wrong { background: #fee2e2; color: #991b1b; }
+    .review-badge.unanswered { background: #e2e8f0; color: #334155; }
+    .review-img { max-width: 100%; max-height: 180px; object-fit: contain; display: block; margin: 0.5rem 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-row">
+      <h1 id="page-title">Imenyereze Gukorera Provisoir</h1>
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <button type="button" class="secondary hidden" id="logout-btn">Sohoka</button>
+        <div class="timer-box hidden" id="timer-box" aria-live="polite">
+          <span class="timer-label">Igihe Gisigaye</span>
+          <span class="timer-value" id="timer-value">01:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. AUTH LANDING VIEW -->
+    <section id="auth-view">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="register">Iyandikishe</button>
+        <button type="button" class="tab-btn" data-tab="login">Login</button>
+        <button type="button" class="tab-btn" data-tab="forgot">Wibagiwe Password</button>
+      </div>
+
+      <div id="auth-msg" class="msg"></div>
+
+      <form id="register-form">
+        <div class="field">
+          <label for="reg-name">Amazina Yombi</label>
+          <input id="reg-name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="reg-phone">Phone Number</label>
+          <input id="reg-phone" type="tel" autocomplete="tel" placeholder="e.g. 0788123456" required />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password (Byibuze Inyuguti 6)</label>
+          <input id="reg-password" type="password" autocomplete="new-password" minlength="6" required />
+        </div>
+        <button type="submit" class="primary" id="register-submit-btn">Create Account</button>
+      </form>
+
+      <form id="login-form" class="hidden">
+        <div class="field">
+          <label for="login-email">Email / Username</label>
+          <input id="login-email" type="text" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </div>
+
+        <div id="login-2fa-box" class="otp-box hidden">
+          <p class="otp-help">
+            First-login verification required: enter the 6-digit code sent to your email.
+          </p>
+          <div class="field" style="margin-bottom:0.35rem;">
+            <label for="login-code">6-Digit Verification Code</label>
+            <input
+              id="login-code"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              autocomplete="one-time-code"
+              placeholder="123456"
+            />
+          </div>
+          <div class="inline-actions">
+            <button type="button" class="link-btn" id="resend-code-btn">Resend Verification Code</button>
+          </div>
+        </div>
+
+        <button type="submit" class="primary" id="login-submit-btn">Login</button>
+      </form>
+
+      <div id="forgot-panel" class="hidden">
+        <form id="request-code-form">
+          <div class="field">
+            <label for="forgot-email">Account Email</label>
+            <input id="forgot-email" type="email" autocomplete="email" required />
+          </div>
+          <button type="submit" class="primary" id="send-reset-code-btn">Send Reset Code</button>
+        </form>
+
+        <form id="reset-password-form" style="margin-top:1.25rem;">
+          <div class="field">
+            <label for="reset-code">Reset Code</label>
+            <input id="reset-code" type="text" autocomplete="one-time-code" required />
+          </div>
+          <div class="field">
+            <label for="reset-new-password">New Password (min 6 characters)</label>
+            <input id="reset-new-password" type="password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <button type="submit" class="primary">Reset Password</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. POST-LOGIN LOBBY -->
+    <section id="lobby-view" class="hidden">
+      <div class="lobby-card">
+        <h2 style="margin-top:0;">Murakaza neza, <span id="user-name"></span></h2>
+        <p style="color:#475569;">
+          Isuzuma rigizwe n'ibizabo 20, Buri kibazo kiramara amasegonda 60 Unerekwa ibyakozwe neza n'ibitaribyo.
+          Nyuma y'isuzuma urabona raporo ngufi y'uko wakoze.
+        </p>
+        <p style="color:#475569;">
+          Up to 20 random questions, 60 seconds per question, instant answer lock, and full review at the end.
+        </p>
+        <button type="button" class="primary" id="start-quiz-btn">Tangira Isuzuma</button>
+      </div>
+    </section>
+
+    <!-- 3. QUIZ VIEW -->
+    <section id="quiz-view" class="hidden">
+      <p class="progress" id="progress-text"></p>
+      <form id="quiz-form">
+        <div id="question-stage"></div>
+        <div class="nav">
+          <button type="button" class="secondary" id="prev-btn" disabled>Subira Inyuma</button>
+          <button type="button" class="primary" id="next-btn" disabled>Komeza</button>
+          <button type="submit" class="primary" id="submit-btn" style="display:none;">Soza Isuzuma</button>
+        </div>
+      </form>
+      <div id="result"></div>
+    </section>
+  </div>
+
+  <script>
+    const QUIZ_ID = 1;
+    let QUESTION_DURATION_SECONDS = 60;
+    let currentUser = null;
+
+    let questions = [];
+    let currentIndex = 0;
+    const answers = {};
+    const checkedResults = {};
+    const timedOutQuestions = {};
+    const questionExpiresAt = {};
+    const questionSpentSeconds = {};
+    let activeQuestionStartedAt = null;
+    let timerInterval = null;
+    let isSubmitting = false;
+
+    let resendCooldownInterval = null;
+    let resendRemainingSeconds = 0;
+
+    function formatCooldown(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return mins > 0 ? `${mins}m ${String(secs).padStart(2, "0")}s` : `${secs}s`;
+    }
+
+    function clearResendCooldown() {
+      clearInterval(resendCooldownInterval);
+      resendCooldownInterval = null;
+      resendRemainingSeconds = 0;
+      const btn = document.getElementById("resend-code-btn");
+      btn.disabled = false;
+      btn.textContent = "Resend Verification Code";
+    }
+
+    function startResendCooldown(seconds) {
+      clearInterval(resendCooldownInterval);
+      resendRemainingSeconds = Math.max(0, Number(seconds) || 0);
+      const btn = document.getElementById("resend-code-btn");
+
+      const render = () => {
+        if (resendRemainingSeconds <= 0) {
+          clearResendCooldown();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = `Resend in ${formatCooldown(resendRemainingSeconds)}`;
+        resendRemainingSeconds -= 1;
+      };
+
+      render();
+      if (resendRemainingSeconds > 0) {
+        resendCooldownInterval = setInterval(render, 1000);
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      if (raw.startsWith("/") || raw.startsWith("https://") || raw.startsWith("http://")) {
+        return escapeHtml(raw);
+      }
+      return "";
+    }
+
+    function showAuthMsg(text, type = "ok") {
+      const el = document.getElementById("auth-msg");
+      el.textContent = text;
+      el.className = `msg ${type}`;
+    }
+
+    function clearAuthMsg() {
+      const el = document.getElementById("auth-msg");
+      el.className = "msg";
+      el.textContent = "";
+    }
+
+    function setView(viewName) {
+      document.getElementById("auth-view").classList.toggle("hidden", viewName !== "auth");
+      document.getElementById("lobby-view").classList.toggle("hidden", viewName !== "lobby");
+      document.getElementById("quiz-view").classList.toggle("hidden", viewName !== "quiz");
+      document.getElementById("logout-btn").classList.toggle("hidden", viewName === "auth");
+      document.getElementById("timer-box").classList.toggle("hidden", viewName !== "quiz");
+    }
+
+    function activateTab(tab, keepMessage = false) {
+      if (!keepMessage) clearAuthMsg();
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.getElementById("login-form").classList.toggle("hidden", tab !== "login");
+      document.getElementById("register-form").classList.toggle("hidden", tab !== "register");
+      document.getElementById("forgot-panel").classList.toggle("hidden", tab !== "forgot");
+    }
+
+    function toggle2faBox(show, focusCode = false) {
+      const box = document.getElementById("login-2fa-box");
+      const input = document.getElementById("login-code");
+      box.classList.toggle("hidden", !show);
+      input.required = show;
+      if (focusCode && show) input.focus();
+    }
+
+    async function safeJson(res) {
+      try {
+        return await res.json();
+      } catch {
+        return {};
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMsg();
+      const btn = document.getElementById("login-submit-btn");
+      btn.disabled = true;
+
+      const emailOrUsername = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const codeBoxVisible = !document.getElementById("login-2fa-box").classList.contains("hidden");
+      const code = document.getElementById("login-code").value.trim();
+
+      try {
+        const body = { email: emailOrUsername, password };
+        if (codeBoxVisible && code) body.code = code;
+
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await safeJson(res);
+
+        if (!res.ok) {
+          if (data.requires_2fa) {
+            toggle2faBox(true, true);
+            if (data.retry_after_seconds > 0) {
+              startResendCooldown(data.retry_after_seconds);
+            }
+          }
+          return showAuthMsg(data.error || `Login failed (HTTP ${res.status}).`, "error");
+        }
+
+        clearResendCooldown();
+        toggle2faBox(false);
+        document.getElementById("login-code").value = "";
+        currentUser = data.user;
+        document.getElementById("user-name").textContent = currentUser.full_name;
+        setView("lobby");
+      } catch {
+        showAuthMsg("Network error. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("resend-code-btn").addEventListener("click", async () => {
+      if (resendRemainingSeconds > 0) return;
+      clearAuthMsg();
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        return showAuthMsg("Enter your email first to resend the code.", "error");
+      }
+      const btn = document.getElementById("resend-code-btn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/resend-verification", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await safeJson(res);
+        if (!res.ok) {
+          if (res.status === 429 && data.retry_after_seconds > 0) {
+            startResendCooldown(data.retry_after_seconds);
+          } else {
+            btn.disabled = false;
+          }
+          return showAuthMsg(data.error || "Could not resend code.", "error");
+        }
+        startResendCooldown(data.retry_after_seconds || 15 * 60);
+        showAuthMsg(data.message || "Verification code sent to your email.", "ok");
+      } catch {
+        btn.disabled = false;
+        showAuthMsg("Network error while resending code.", "error");
+      }
+    });
+
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMsg();
+      const btn = document.getElementById("register-submit-btn");
+      btn.disabled = true;
+
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: document.getElementById("reg-name").value,
+            email,
+            phone: document.getElementById("reg-phone").value,
+            password,
+          }),
+        });
+        const data = await safeJson(res);
+        if (!res.ok) {
+          return showAuthMsg(data.error || `Registration failed (HTTP ${res.status}).`, "error");
+        }
+
+        document.getElementById("register-form").reset();
+        document.getElementById("login-email").value = email;
+        document.getElementById("login-password").value = password;
+        document.getElementById("login-code").value = "";
+        toggle2faBox(true, true);
+        activateTab("login", true);
+
+        if (data.warning) {
+          clearResendCooldown();
+          showAuthMsg(data.warning, "error");
+        } else {
+          startResendCooldown(data.retry_after_seconds || 15 * 60);
+          showAuthMsg(
+            data.message || "Account created. Check your email for the 6-digit verification code.",
+            "ok"
+          );
+        }
+      } catch {
+        showAuthMsg("Network error. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("request-code-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMsg();
+      const btn = document.getElementById("send-reset-code-btn");
+      btn.disabled = true;
+      try {
+        const email = document.getElementById("forgot-email").value;
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await safeJson(res);
+        if (!res.ok) return showAuthMsg(data.error || "Could not send code.", "error");
+        if (data.dev_reset_code) {
+          document.getElementById("reset-code").value = data.dev_reset_code;
+        }
+        showAuthMsg(data.message || "Reset code sent.", "ok");
+      } catch {
+        showAuthMsg("Network error. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("reset-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMsg();
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("forgot-email").value,
+          code: document.getElementById("reset-code").value,
+          new_password: document.getElementById("reset-new-password").value,
+        }),
+      });
+      const data = await safeJson(res);
+      if (!res.ok) return showAuthMsg(data.error || "Reset failed.", "error");
+      showAuthMsg(data.message || "Password reset.", "ok");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      clearInterval(timerInterval);
+      clearResendCooldown();
+      await fetch("/api/auth/logout", { method: "POST" });
+      currentUser = null;
+      toggle2faBox(false);
+      document.getElementById("login-code").value = "";
+      activateTab("login");
+      setView("auth");
+    });
+
+    function formatTime(totalSeconds) {
+      const clamped = Math.max(0, totalSeconds);
+      const mins = String(Math.floor(clamped / 60)).padStart(2, "0");
+      const secs = String(clamped % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function updateTimerUI(remaining) {
+      const box = document.getElementById("timer-box");
+      document.getElementById("timer-value").textContent = formatTime(remaining);
+      box.classList.remove("warning", "danger");
+      if (remaining <= 15) box.classList.add("danger");
+      else if (remaining <= 30) box.classList.add("warning");
+    }
+
+    function recordCurrentQuestionElapsed() {
+      if (activeQuestionStartedAt === null) return;
+      const now = Math.floor(Date.now() / 1000);
+      const delta = Math.max(0, now - activeQuestionStartedAt);
+      questionSpentSeconds[currentIndex] = (questionSpentSeconds[currentIndex] || 0) + delta;
+      activeQuestionStartedAt = now;
+    }
+
+    function startQuestionTimer(index) {
+      clearInterval(timerInterval);
+      const q = questions[index];
+      const now = Math.floor(Date.now() / 1000);
+      activeQuestionStartedAt = now;
+
+      if (timedOutQuestions[q.id]) return updateTimerUI(0);
+      if (!questionExpiresAt[index]) questionExpiresAt[index] = now + QUESTION_DURATION_SECONDS;
+
+      const tick = () => {
+        const remaining = questionExpiresAt[index] - Math.floor(Date.now() / 1000);
+        updateTimerUI(remaining);
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          recordCurrentQuestionElapsed();
+          if (!answers[q.id]) timedOutQuestions[q.id] = true;
+          if (currentIndex < questions.length - 1) {
+            currentIndex += 1;
+            renderQuestion();
+          } else {
+            submitAnswers(true);
+          }
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function applyQuestionLockAndColors(qId, result) {
+      const card = document.querySelector(`.question-card[data-qid="${qId}"]`);
+      if (!card) return;
+      card.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.disabled = true;
+        const label = input.closest("label.choice");
+        const choiceId = Number(input.value);
+        label.classList.add("locked");
+        label.classList.remove("correct", "wrong");
+        if (choiceId === result.correct_choice_id) label.classList.add("correct");
+        else if (choiceId === result.selected_choice_id && !result.is_correct) label.classList.add("wrong");
+      });
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const stage = document.getElementById("question-stage");
+      const selectedChoice = answers[q.id];
+      const lockedResult = checkedResults[q.id];
+      const isTimedOut = Boolean(timedOutQuestions[q.id]);
+      const isLocked = Boolean(lockedResult) || isTimedOut;
+
+      const safeSrc = escapeAttr(q.image_path);
+      const imgHtml = safeSrc
+        ? `<img class="question-img" src="${safeSrc}" alt="Question ${currentIndex + 1} image" />`
+        : "";
+
+      const timeoutBanner = isTimedOut && !selectedChoice
+        ? `<div class="timeout-note">Igihe cyarangiye (00:00) — iki kibazo cyabarwa nk'ikitaboneye (0 pts).</div>`
+        : "";
+
+      const choicesHtml = (q.choices || []).map((c) => {
+        let extraClass = "";
+        if (lockedResult) {
+          extraClass = " locked";
+          if (c.id === lockedResult.correct_choice_id) extraClass += " correct";
+          else if (c.id === lockedResult.selected_choice_id && !lockedResult.is_correct) extraClass += " wrong";
+        } else if (isTimedOut) {
+          extraClass = " locked";
+        }
+        return `
+          <label class="choice${extraClass}">
+            <input type="radio" name="q_${q.id}" value="${Number(c.id)}" ${selectedChoice === c.id ? "checked" : ""} ${isLocked ? "disabled" : ""} />
+            <span>${escapeHtml(c.label)}</span>
+          </label>
+        `;
+      }).join("");
+
+      stage.innerHTML = `
+        <div class="question-card" data-qid="${Number(q.id)}">
+          ${timeoutBanner}
+          <p><strong>${currentIndex + 1}. ${escapeHtml(q.prompt)}</strong> (${escapeHtml(q.marks)} pts)</p>
+          ${imgHtml}
+          ${choicesHtml}
+        </div>
+      `;
+
+      stage.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener("change", async () => {
+          const qId = Number(input.name.replace("q_", ""));
+          if (checkedResults[qId] || timedOutQuestions[qId]) return;
+          const choiceId = Number(input.value);
+          answers[qId] = choiceId;
+
+          const card = document.querySelector(`.question-card[data-qid="${qId}"]`);
+          card.querySelectorAll('input[type="radio"]').forEach((r) => { r.disabled = true; });
+
+          const res = await fetch(`/api/quizzes/${QUIZ_ID}/check`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question_id: qId, choice_id: choiceId }),
+          });
+          const data = await safeJson(res);
+          if (!res.ok) {
+            card.querySelectorAll('input[type="radio"]').forEach((r) => { r.disabled = false; });
+            delete answers[qId];
+            return alert(data.error || "Could not verify answer.");
+          }
+          checkedResults[qId] = data;
+          applyQuestionLockAndColors(qId, data);
+        });
+      });
+
+      document.getElementById("progress-text").textContent =
+        `Question ${currentIndex + 1} of ${questions.length} (${Object.keys(answers).length} answered)`;
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      const isLast = currentIndex === questions.length - 1;
+      document.getElementById("next-btn").style.display = isLast ? "none" : "block";
+      document.getElementById("next-btn").disabled = isLast;
+      document.getElementById("submit-btn").style.display = isLast ? "block" : "none";
+      startQuestionTimer(currentIndex);
+    }
+
+    async function startQuiz() {
+      setView("quiz");
+      document.getElementById("quiz-form").style.display = "block";
+      document.getElementById("result").style.display = "none";
+      isSubmitting = false;
+      currentIndex = 0;
+      Object.keys(answers).forEach((k) => delete answers[k]);
+      Object.keys(checkedResults).forEach((k) => delete checkedResults[k]);
+      Object.keys(timedOutQuestions).forEach((k) => delete timedOutQuestions[k]);
+      Object.keys(questionExpiresAt).forEach((k) => delete questionExpiresAt[k]);
+      Object.keys(questionSpentSeconds).forEach((k) => delete questionSpentSeconds[k]);
+
+      const res = await fetch(`/api/quizzes/${QUIZ_ID}`);
+      if (!res.ok) return alert("Failed to load quiz.");
+      const quiz = await safeJson(res);
+      questions = quiz.questions || [];
+      QUESTION_DURATION_SECONDS = quiz.question_duration_seconds || 60;
+      document.getElementById("page-title").textContent = quiz.title || "Imenyereze Gukorera Provisoir";
+      renderQuestion();
+    }
+
+    async function submitAnswers(isAutoSubmit = false) {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      recordCurrentQuestionElapsed();
+      clearInterval(timerInterval);
+
+      const totalClientSeconds = Object.values(questionSpentSeconds).reduce((a, b) => a + b, 0);
+      const res = await fetch(`/api/quizzes/${QUIZ_ID}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers,
+          question_ids: questions.map((q) => q.id),
+          auto_submitted: isAutoSubmit,
+          time_taken_seconds: totalClientSeconds,
+        }),
+      });
+      const data = await safeJson(res);
+      if (!res.ok) {
+        isSubmitting = false;
+        return alert(data.error || "Error submitting quiz.");
+      }
+
+      document.getElementById("quiz-form").style.display = "none";
+      document.getElementById("timer-box").classList.add("hidden");
+
+      const box = document.getElementById("result");
+      box.className = data.status === "PASSED" ? "passed" : "failed";
+      const elapsed = data.time_taken_seconds ?? totalClientSeconds;
+      const takenMins = Math.floor(elapsed / 60);
+      const takenSecs = String(elapsed % 60).padStart(2, "0");
+
+      const reviewHtml = (data.review || []).map((item, idx) => {
+        const badgeText = item.status === "correct"
+          ? "Wabisubije neza"
+          : item.status === "wrong" ? "Wabisubije nabi" : "Ntiwasubije / Igihe cyarangiye";
+        const safeSrc = escapeAttr(item.image_path);
+        const imgTag = safeSrc
+          ? `<img class="review-img" src="${safeSrc}" alt="Question ${idx + 1} image" />`
+          : "";
+        return `
+          <div class="review-card ${escapeHtml(item.status)}">
+            <span class="review-badge ${escapeHtml(item.status)}">${badgeText} (${escapeHtml(item.marks_awarded)} / ${escapeHtml(item.marks)} pts)</span>
+            <p style="margin:0.25rem 0 0.5rem;"><strong>${idx + 1}. ${escapeHtml(item.prompt)}</strong></p>
+            ${imgTag}
+            <p style="margin:0.25rem 0;"><strong>Igisubizo cyawe:</strong> ${escapeHtml(item.selected_label || "Nta gisubizo")}</p>
+            ${item.status !== "correct" ? `<p style="margin:0.25rem 0; color:#166534;"><strong>Igisubizo nyacyo:</strong> ${escapeHtml(item.correct_label || "Nta gisubizo cyagenwe")}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <h3>Uko byagenze: ${escapeHtml(data.status)}${isAutoSubmit ? " (Time Up — Auto Submitted)" : ""}</h3>
+        <p>Umwanya Umaze: ${takenMins}:${takenSecs}</p>
+        <p>Amanota: ${escapeHtml(data.total_obtained)} / ${escapeHtml(data.total_possible)} (${escapeHtml(data.percentage)}%)</p>
+        <div class="review-list">${reviewHtml}</div>
+        <button type="button" class="primary" style="margin-top:1.25rem;" onclick="startQuiz()">Subiramo Isuzuma</button>
+      `;
+    }
+
+    document.getElementById("start-quiz-btn").addEventListener("click", startQuiz);
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (currentIndex > 0) { recordCurrentQuestionElapsed(); currentIndex -= 1; renderQuestion(); }
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) { recordCurrentQuestionElapsed(); currentIndex += 1; renderQuestion(); }
+    });
+    document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const answeredCount = Object.keys(answers).length;
+      if (answeredCount < questions.length && !confirm(`You answered ${answeredCount} of ${questions.length}. Submit anyway?`)) return;
+      await submitAnswers(false);
+    });
+
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await safeJson(res);
+          currentUser = data.user;
+          document.getElementById("user-name").textContent = currentUser.full_name;
+          setView("lobby");
+        } else {
+          setView("auth");
+        }
+      } catch {
+        setView("auth");
+      }
+    })();
+  </script>
+</body>
+</html>
