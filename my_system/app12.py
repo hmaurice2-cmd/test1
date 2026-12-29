@@ -159,10 +159,10 @@ def register():
             pw_hash = generate_password_hash(password)
             cur.execute(
                 """
-                INSERT INTO users (full_name, name, email, phone, password_hash)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO users (full_name, email, phone, password_hash)
+                VALUES (%s, %s, %s, %s)
                 """,
-                (full_name, full_name, email, phone, pw_hash),
+                (full_name, email, phone, pw_hash),
             )
             user_id = cur.lastrowid
         conn.commit()
