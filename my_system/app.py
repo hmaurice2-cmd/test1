@@ -650,8 +650,3 @@ if __name__ == "__main__":
         port=int(os.environ.get("PORT", "5000")),
         debug=os.environ.get("FLASK_DEBUG") == "1",
     )
-```[cite: 1, 4]
-
-### Verification
-1. Confirm Railway’s start command points to `app12:app` (e.g., `gunicorn app12:app` or `python app12.py`) and redeploy.
-2. Test **Wibagiwe Password** with a real email address and confirm the reset code arrives without a `503` error.
