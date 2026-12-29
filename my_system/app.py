@@ -55,7 +55,7 @@ def send_email(recipient: str, subject: str, body: str) -> None:
     message["Subject"] = subject
     message.set_content(body)
     host = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
-    port = int(os.environ.get("MAIL_PORT", "587"))
+    port = int(os.environ.get("MAIL_PORT", "465"))
     with smtplib.SMTP(host, port, timeout=20) as smtp:
         smtp.starttls(context=ssl.create_default_context())
         smtp.login(username, password)
