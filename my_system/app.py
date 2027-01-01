@@ -16,6 +16,14 @@ from werkzeug.security import check_password_hash, generate_password_hash
 load_dotenv()
 
 app = Flask(__name__)
+from flask import Flask, redirect
+
+app = Flask(__name__)
+
+# WhatsApp redirect route
+@app.route('/contact-whatsapp')
+def whatsapp():
+    return redirect('https://wa.me/2507XXXXXXXX')
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or (
     secrets.token_hex(32) if os.environ.get("FLASK_ENV") != "production" else None
 )
