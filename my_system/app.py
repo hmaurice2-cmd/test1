@@ -24,10 +24,8 @@ from urllib.parse import quote
 def whatsapp():
     phone = "250781212647"
     message = "Hello, I need support!"
-    
-    whatsapp_url = f"https://wa.me/{phone}?text={quote(message)}"
-    
-    return redirect(whatsapp_url)
+        whatsapp_url = f"https://wa.me/{phone}?text={quote(message)}"
+        return redirect(whatsapp_url)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or (
     secrets.token_hex(32) if os.environ.get("FLASK_ENV") != "production" else None
 )
