@@ -219,6 +219,30 @@
     .review-badge.unanswered { background: #e2e8f0; color: #334155; }
     .review-img { max-width: 100%; max-height: 180px; object-fit: contain; display: block; margin: 0.5rem 0; }
     .hidden { display: none !important; }
+.whatsapp-support {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 60px;
+    height: 60px;
+    background-color: #25D366;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 35px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    transition: transform 0.3s;
+}
+
+.whatsapp-support:hover {
+    transform: scale(1.1);
+}
+
+    
   </style>
 </head>
 <body>
@@ -908,5 +932,15 @@
       }
     })();
   </script>
+
+  <a href="https://wa.me/250788123456?text=Hello%2C%20I%20need%20support"
+   class="whatsapp-support"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat with us on WhatsApp">
+
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+
+</a>
 </body>
 </html>
