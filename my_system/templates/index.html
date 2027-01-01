@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Imenyereze — Rwanda Provisional Quiz</title>
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -219,27 +222,39 @@
     .review-badge.unanswered { background: #e2e8f0; color: #334155; }
     .review-img { max-width: 100%; max-height: 180px; object-fit: contain; display: block; margin: 0.5rem 0; }
     .hidden { display: none !important; }
-.whatsapp-support {
+    
+.whatsapp-btn {
     position: fixed;
-    bottom: 25px;
-    right: 25px;
-    width: 60px;
-    height: 60px;
-    background-color: #25D366;
+    bottom: 20px;
+    right: 20px;
+
+    background: #25D366;
     color: white;
-    border-radius: 50%;
+
+    padding: 12px 20px;
+    border-radius: 30px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
+
+    width: auto;
+    height: auto;
+
+    font-size: 16px;
+    font-weight: bold;
     text-decoration: none;
-    font-size: 35px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+
     z-index: 9999;
-    transition: transform 0.3s;
 }
 
-.whatsapp-support:hover {
-    transform: scale(1.1);
+.whatsapp-btn i {
+    font-size: 26px;
+}
+
+.whatsapp-btn:hover {
+    background: #128C7E;
 }
 
     
@@ -933,13 +948,14 @@
     })();
   </script>
 
-  <a href="https://wa.me/250788123456?text=Hello%2C%20I%20need%20support"
-   class="whatsapp-support"
+<a href="https://wa.me/250781212647"
    target="_blank"
    rel="noopener noreferrer"
-   aria-label="Chat with us on WhatsApp">
+   class="whatsapp-btn"
+   aria-label="Chat on WhatsApp">
 
-    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+    <i class="fa-brands fa-whatsapp"></i>
+    <span>Chat on WhatsApp</span>
 
 </a>
 </body>
